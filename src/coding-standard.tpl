@@ -26,6 +26,15 @@ CONTAINER_ID=$(
 # copy files into container
 docker cp "$(pwd)"/. cs-container:/app/
 
+# In a git worktree .git is a file that points to a host path the container
+# does not have. Use the shared git dir instead and detach HEAD at the worktree commit.
+if [ -f .git ]; then
+  docker exec cs-container rm -f /app/.git
+  docker cp "$(git rev-parse --git-common-dir)" cs-container:/app/.git
+  docker exec cs-container git update-ref --no-deref HEAD "$(git rev-parse HEAD)"
+  docker exec cs-container git reset -q
+fi
+
 # save state in container
 if [ -n "$(git status -s)" ]; then
   docker exec cs-container git add .
