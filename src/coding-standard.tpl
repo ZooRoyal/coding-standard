@@ -31,13 +31,14 @@ docker cp "$(pwd)"/. cs-container:/app/
 if [ -f .git ]; then
   docker exec cs-container rm -f /app/.git
   docker cp "$(git rev-parse --git-common-dir)" cs-container:/app/.git
+  # Fix the copied config first, with an explicit work tree: a foreign core.worktree breaks every git call.
+  docker exec cs-container git --git-dir=/app/.git --work-tree=/app config core.bare false
+  docker exec cs-container git --git-dir=/app/.git --work-tree=/app config core.worktree /app
   if BRANCH=$(git symbolic-ref -q HEAD); then
     docker exec cs-container git symbolic-ref HEAD "$BRANCH"
   else
     docker exec cs-container git update-ref --no-deref HEAD "$(git rev-parse HEAD)"
   fi
-  docker exec cs-container git config core.bare false
-  docker exec cs-container git config core.worktree /app
   docker exec cs-container git reset -q
 fi
 
