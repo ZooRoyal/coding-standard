@@ -27,11 +27,15 @@ CONTAINER_ID=$(
 docker cp "$(pwd)"/. cs-container:/app/
 
 # In a git worktree .git is a file that points to a host path the container
-# does not have. Use the shared git dir instead and detach HEAD at the worktree commit.
+# does not have. Use the shared git dir instead and keep HEAD on the worktree's branch (detached if it is detached).
 if [ -f .git ]; then
   docker exec cs-container rm -f /app/.git
   docker cp "$(git rev-parse --git-common-dir)" cs-container:/app/.git
-  docker exec cs-container git update-ref --no-deref HEAD "$(git rev-parse HEAD)"
+  if BRANCH=$(git symbolic-ref -q HEAD); then
+    docker exec cs-container git symbolic-ref HEAD "$BRANCH"
+  else
+    docker exec cs-container git update-ref --no-deref HEAD "$(git rev-parse HEAD)"
+  fi
   docker exec cs-container git config core.bare false
   docker exec cs-container git config core.worktree /app
   docker exec cs-container git reset -q
