@@ -31,6 +31,8 @@ docker cp "$(pwd)"/. cs-container:/app/
 if [ -f .git ]; then
   docker exec cs-container rm -f /app/.git
   docker cp "$(git rev-parse --git-common-dir)" cs-container:/app/.git
+  # config.worktree belongs to the main worktree and would override the settings below.
+  docker exec cs-container rm -f /app/.git/config.worktree
   # Fix the copied config first, with an explicit work tree: a foreign core.worktree breaks every git call.
   docker exec cs-container git --git-dir=/app/.git --work-tree=/app config core.bare false
   docker exec cs-container git --git-dir=/app/.git --work-tree=/app config core.worktree /app
