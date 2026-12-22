@@ -32,6 +32,7 @@ if [ -f .git ]; then
   docker exec cs-container rm -f /app/.git
   docker cp "$(git rev-parse --git-common-dir)" cs-container:/app/.git
   docker exec cs-container git update-ref --no-deref HEAD "$(git rev-parse HEAD)"
+  docker exec cs-container git config core.bare false
   docker exec cs-container git reset -q
 fi
 
