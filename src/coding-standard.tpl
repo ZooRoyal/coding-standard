@@ -33,6 +33,7 @@ if [ -f .git ]; then
   docker cp "$(git rev-parse --git-common-dir)" cs-container:/app/.git
   docker exec cs-container git update-ref --no-deref HEAD "$(git rev-parse HEAD)"
   docker exec cs-container git config core.bare false
+  docker exec cs-container git config core.worktree /app
   docker exec cs-container git reset -q
 fi
 
